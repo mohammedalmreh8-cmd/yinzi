@@ -121,6 +121,9 @@
 **/tmp/
 **/temp/
 
+# App runtime cache
+/cache/
+
 # Dart
 **/.dart_tool/
 **/*.dart_tool

@@ -1,0 +1,33 @@
+{
+  "name": "yinzi",
+  "version": "1.0.0",
+  "description": "Yinzi - paste any Chinese word or sentence and hear it pronounced by a native neural voice. Tap any character to replay its exact sound in context.",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "test:e2e": "node e2e-test.js"
+  },
+  "keywords": [
+    "chinese",
+    "mandarin",
+    "pinyin",
+    "tts",
+    "pronunciation",
+    "language-learning"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bing-translate-api": "^4.3.0",
+    "express": "^5.3.0",
+    "pinyin-pro": "^3.29.5"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}
