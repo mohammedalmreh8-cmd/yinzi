@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node server/index.js",
+    "build": "node -e \"console.log('No build step required for this app.')\"",
     "test:e2e": "node e2e-test.js"
   },
   "keywords": [

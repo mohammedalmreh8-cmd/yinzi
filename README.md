@@ -80,6 +80,31 @@ Returns the English input, Chinese translation, base64 MP3, per-character tokens
 
 Returns the list of available native voices.
 
+## Deployment
+
+This app is a **long-running Node server plus a persistent Python worker**, so it
+needs a host that supports both (not a static/serverless platform like Vercel).
+
+The included `Dockerfile` installs Node + `edge-tts` and starts the server, so any
+container host works. A `render.yaml` blueprint is provided for Render.
+
+### Render (recommended)
+
+1. Push this repo to GitHub.
+2. In Render: **New → Blueprint**, pick the repo. Render reads `render.yaml`,
+   builds the `Dockerfile`, and deploys.
+3. Open the generated URL. The health check is `/api/health`.
+
+Manual alternative: **New → Web Service → Docker**, root `Dockerfile`,
+expose port `3000`.
+
+### Any Docker host (Railway, Fly.io, VPS)
+
+```bash
+docker build -t yinzi .
+docker run -p 3000:3000 yinzi
+```
+
 ## License
 
 MIT
