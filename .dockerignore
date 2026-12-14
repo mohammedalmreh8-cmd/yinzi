@@ -6,4 +6,7 @@ cache
 .monkeycode-tmp-files
 *.md
 e2e-test.js
+server
+package.json
+package-lock.json
 .DS_Store

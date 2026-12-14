@@ -3,7 +3,8 @@ title: Yinzi
 emoji: "🎧"
 colorFrom: indigo
 colorTo: pink
-sdk: docker
+sdk: gradio
+app_file: app.py
 app_port: 7860
 pinned: false
 ---
@@ -23,8 +24,8 @@ Because the audio is synthesized once for the whole sentence and then sliced by 
 
 ## Features
 
-- English to Chinese translation (MyMemory API)
-- 8 native Mandarin neural voices, including two regional dialects
+- English to Chinese translation (Microsoft Edge, MyMemory fallback)
+- 12 native voices, including Mandarin voices and multilingual ones
 - Context-aware pinyin with tone marks and tone numbers
 - Tap any character to hear its exact in-sentence pronunciation
 - Full-sentence playback with live waveform and progress
@@ -34,40 +35,35 @@ Because the audio is synthesized once for the whole sentence and then sliced by 
 
 ## Tech stack
 
-- **Backend**: Node.js + Express
-- **Translation**: MyMemory API
-- **TTS engine**: [`edge-tts`](https://github.com/rany2/edge-tts) (Python) driving Microsoft Edge's native neural voices
-- **Pinyin**: [`pinyin-pro`](https://github.com/zh-lx/pinyin-pro)
+- **Backend**: Python + FastAPI (Gradio app for the Space runtime)
+- **Translation**: Microsoft Edge translator (MyMemory fallback)
+- **TTS engine**: [`edge-tts`](https://github.com/rany2/edge-tts) driving Microsoft Edge's native neural voices
+- **Pinyin**: [`pypinyin`](https://github.com/mozillazg/python-pinyin)
 - **Frontend**: Vanilla JS + Web Audio API (precise segment playback)
 
 ## Requirements
 
-- Node.js >= 18
-- Python 3.9+
+- Python 3.10+
 
 ## Setup
 
 ```bash
-# Install Node dependencies
-npm install
-
-# Install the Python TTS engine
 pip install --break-system-packages -r requirements.txt
 ```
 
 ## Run
 
 ```bash
-npm start
+python app.py
 ```
 
-Then open http://localhost:3000
+Then open http://localhost:7860
 
 ## How it works
 
 1. The frontend sends the English text and voice settings to `/api/analyze`.
 2. The backend translates English to Simplified Chinese (or speaks Chinese directly if the input already contains Chinese).
-3. A persistent Python worker running `edge-tts` returns the full Chinese MP3 plus word-boundary timings.
+3. `edge-tts` returns the full Chinese MP3 plus word-boundary timings.
 4. Boundaries are aligned back onto individual characters, and pinyin is generated per word segment for accurate polyphone handling.
 5. The browser decodes the MP3 once with the Web Audio API; clicking a character plays only its time slice from the decoded buffer, guaranteeing identical pronunciation to the sentence.
 
@@ -92,34 +88,37 @@ Returns the list of available native voices.
 
 ## Deployment
 
-This app is a **long-running Node server plus a persistent Python worker**, so it
-needs a host that supports both (not a static/serverless platform like Vercel).
-
-The included `Dockerfile` installs Node + `edge-tts` and starts the server on
-port `7860`, so any container host works.
+This app needs a **long-running Python server** (it keeps a warm `edge-tts`
+connection and a server-side cache), so static/serverless hosts like Vercel or
+GitHub Pages cannot run it.
 
 ### Hugging Face Spaces (recommended, free, no card)
 
+Docker Spaces now require a paid plan, but **Gradio Spaces are free for personal
+accounts** (up to 2 on ZeroGPU). This repo is already set up for that:
+
 1. Create a Space at <https://huggingface.co/new-space>:
-   **SDK = Docker**, **Hardware = CPU basic (free)**.
-2. Add the Space as a git remote and push this repo to it:
+   **SDK = Gradio**, **Hardware = CPU basic (free)**, then **Create Space**.
+2. Push this repo to the Space:
 
    ```bash
    git remote add space https://huggingface.co/spaces/<USER>/<SPACE>
    git push space main
    ```
 
-   The Space builds the `Dockerfile` (~3 min), goes **Running**, and gives you a
-   public URL. The health check is `/api/health`.
+   The Space installs `requirements.txt`, runs `app.py`, and goes **Running**.
+
+3. Your app is live at `https://<user>-<space>.hf.space` (health: `/api/health`).
+   Free Spaces sleep after a while idle and wake on the next visit (first load
+   then takes ~30s).
 
 ### Render
 
-A `render.yaml` blueprint is provided. **New → Blueprint → pick the repo**; it
-reads the file, builds the `Dockerfile`, and deploys. Pick the **Free** instance
-type — the free web service does not need a card (Render may try to upsell a paid
-type that does; this app fits the free tier).
+A `render.yaml` blueprint is provided. **New → Blueprint → pick the repo**, then
+pick the **Free** instance type (only paid types ask for a card; this app fits
+the free tier).
 
-### Any Docker host (Railway, Fly.io, VPS)
+### Any Docker host / VPS
 
 ```bash
 docker build -t yinzi .
