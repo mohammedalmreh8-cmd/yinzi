@@ -1,3 +1,13 @@
+---
+title: Yinzi
+emoji: "🎧"
+colorFrom: indigo
+colorTo: pink
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Yinzi · Hear English in Chinese
 
 Type or paste any English word or sentence and hear it spoken in natural Chinese by a native neural voice. Tap any character to replay its exact sound **as it is pronounced in the full sentence**.
@@ -85,24 +95,35 @@ Returns the list of available native voices.
 This app is a **long-running Node server plus a persistent Python worker**, so it
 needs a host that supports both (not a static/serverless platform like Vercel).
 
-The included `Dockerfile` installs Node + `edge-tts` and starts the server, so any
-container host works. A `render.yaml` blueprint is provided for Render.
+The included `Dockerfile` installs Node + `edge-tts` and starts the server on
+port `7860`, so any container host works.
 
-### Render (recommended)
+### Hugging Face Spaces (recommended, free, no card)
 
-1. Push this repo to GitHub.
-2. In Render: **New → Blueprint**, pick the repo. Render reads `render.yaml`,
-   builds the `Dockerfile`, and deploys.
-3. Open the generated URL. The health check is `/api/health`.
+1. Create a Space at <https://huggingface.co/new-space>:
+   **SDK = Docker**, **Hardware = CPU basic (free)**.
+2. Add the Space as a git remote and push this repo to it:
 
-Manual alternative: **New → Web Service → Docker**, root `Dockerfile`,
-expose port `3000`.
+   ```bash
+   git remote add space https://huggingface.co/spaces/<USER>/<SPACE>
+   git push space main
+   ```
+
+   The Space builds the `Dockerfile` (~3 min), goes **Running**, and gives you a
+   public URL. The health check is `/api/health`.
+
+### Render
+
+A `render.yaml` blueprint is provided. **New → Blueprint → pick the repo**; it
+reads the file, builds the `Dockerfile`, and deploys. Pick the **Free** instance
+type — the free web service does not need a card (Render may try to upsell a paid
+type that does; this app fits the free tier).
 
 ### Any Docker host (Railway, Fly.io, VPS)
 
 ```bash
 docker build -t yinzi .
-docker run -p 3000:3000 yinzi
+docker run -p 7860:7860 yinzi
 ```
 
 ## License
